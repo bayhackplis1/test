@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ORION-XG</title>
+    <link rel="icon" href="https://files.catbox.moe/il72od.jpg">  
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #00ffea;
+            --secondary: #0018ff;
+            --accent: #ff00e6;
+            --dark: #000e35;
+            --darker: #2f0035;
+            --light: rgba(255, 255, 255, 0.9);
+            --glass: rgba(20, 20, 40, 0.6);
+            --glass-light: rgba(255, 255, 255, 0.05);
+            --border: rgba(0, 240, 255, 0.2);
+            --shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            --error: #ff3333;
+            --success: #00ff88;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--darker) 0%, #0f0f23 50%, var(--dark) 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            position: relative;
+            color: var(--light);
+        }
+        
+        /* Background Effects */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -3;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(0, 240, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 0, 228, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(124, 58, 237, 0.1) 0%, transparent 50%);
+            animation: bgShift 20s ease-in-out infinite;
+        }
+        
+        @keyframes bgShift {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.1) rotate(1deg); }
+        }
+        
+        .cyber-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(rgba(0, 240, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 240, 255, 0.02) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -2;
+            animation: gridMove 30s linear infinite;
+        }
+        
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+        
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: var(--primary);
+            border-radius: 50%;
+            opacity: 0.6;
+            animation: float 20s infinite linear;
+            box-shadow: 0 0 10px var(--primary);
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(100vh) translateX(0) scale(0); opacity: 0; }
+            10% { opacity: 0.6; transform: scale(1); }
+            90% { opacity: 0.6; }
+            100% { transform: translateY(-100vh) translateX(100px) scale(0); opacity: 0; }
+        }
+        
+        /* Preloader */
+        .preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1), visibility 1.2s;
+            background: linear-gradient(135deg, var(--darker) 0%, #0f0f23 50%, var(--dark) 100%);
+        }
+
+        .preloader.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        /* Notification Message */
+        .notification {
+            position: absolute;
+            top: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem 2rem;
+            box-shadow: var(--shadow);
+            z-index: 20;
+            opacity: 0;
+            animation: slideInNotification 1s ease 2s forwards;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .notification::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 18px;
+            z-index: -1;
+        }
+
+        .notification::after {
+            content: '';
+            position: absolute;
+            inset: 2px;
+            background: var(--glass);
+            border-radius: 14px;
+            z-index: -1;
+        }
+
+        .notification-text {
+            font-size: 1.2rem;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+
+        @keyframes slideInNotification {
+            0% {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-20px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        /* Main Glass Container */
+        .glass-container {
+            width: 90vmin;
+            height: 90vmin;
+            max-width: 500px;
+            max-height: 500px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 24px;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+        
+        .glass-container::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: conic-gradient(
+                from 0deg,
+                transparent,
+                var(--primary),
+                transparent,
+                var(--secondary),
+                transparent
+            );
+            border-radius: 26px;
+            z-index: -1;
+            animation: rotate 6s linear infinite;
+        }
+        
+        .glass-container::after {
+            content: '';
+            position: absolute;
+            inset: 2px;
+            background: var(--glass);
+            border-radius: 22px;
+            z-index: -1;
+        }
+        
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Advanced Orbital System */
+        .orbital-system {
+            width: 70%;
+            height: 70%;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: systemRotate 25s linear infinite;
+        }
+
+        .orbital-ring {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 1.5px solid;
+            animation: ringRotate 8s linear infinite;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 0 15px currentColor;
+        }
+
+        .ring-1 {
+            border-color: rgba(0, 255, 255, 0.7);
+            transform: rotateY(65deg) rotateX(25deg);
+            animation-duration: 12s;
+        }
+
+        .ring-2 {
+            border-color: rgba(255, 0, 255, 0.7);
+            width: 80%;
+            height: 80%;
+            top: 10%;
+            left: 10%;
+            transform: rotateY(25deg) rotateX(65deg);
+            animation-duration: 10s;
+            animation-direction: reverse;
+        }
+
+        .ring-3 {
+            border-color: rgba(255, 255, 255, 0.6);
+            width: 60%;
+            height: 60%;
+            top: 20%;
+            left: 20%;
+            transform: rotateY(85deg) rotateX(15deg);
+            animation-duration: 14s;
+        }
+
+        .orbital-core {
+            width: 40px;
+            height: 40px;
+            background: radial-gradient(circle, #fff 0%, #a8efff 70%, var(--primary) 100%);
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 
+                0 0 30px var(--primary),
+                0 0 60px rgba(0, 255, 255, 0.5),
+                inset 0 0 10px rgba(255, 255, 255, 0.8);
+            z-index: 10;
+            animation: corePulse 4s ease-in-out infinite;
+        }
+
+        /* Orbiting Planets */
+        .planet {
+            position: absolute;
+            border-radius: 50%;
+            background: var(--glass);
+            backdrop-filter: blur(5px);
+            border: 1px solid var(--border);
+            box-shadow: 0 0 10px currentColor;
+            animation: planetOrbit 15s linear infinite;
+        }
+
+        .planet-1 {
+            width: 20px;
+            height: 20px;
+            top: 0;
+            left: 50%;
+            background: radial-gradient(circle, #ff6b6b, #ff0000);
+            border-color: rgba(255, 0, 0, 0.5);
+            animation-duration: 8s;
+        }
+
+        .planet-2 {
+            width: 15px;
+            height: 15px;
+            top: 50%;
+            right: 0;
+            background: radial-gradient(circle, #4ecdc4, #00ffea);
+            border-color: rgba(0, 255, 234, 0.5);
+            animation-duration: 12s;
+            animation-delay: -4s;
+        }
+
+        .planet-3 {
+            width: 25px;
+            height: 25px;
+            bottom: 0;
+            left: 50%;
+            background: radial-gradient(circle, #ffe66d, #ffd700);
+            border-color: rgba(255, 215, 0, 0.5);
+            animation-duration: 10s;
+            animation-delay: -2s;
+        }
+
+        /* Progress Ring */
+        .progress-ring {
+            position: absolute;
+            width: 85%;
+            height: 85%;
+            border-radius: 50%;
+            background: conic-gradient(
+                from 0deg,
+                transparent 0%,
+                rgba(0, 255, 255, 0.8) 0%,
+                rgba(255, 0, 255, 0.8) 50%,
+                rgba(255, 255, 255, 0.8) 100%
+            );
+            mask: radial-gradient(circle, transparent 65%, black 66%);
+            -webkit-mask: radial-gradient(circle, transparent 65%, black 66%);
+            animation: progressRotate 20s linear infinite;
+            opacity: 0.7;
+        }
+
+        /* Login Form */
+        .login-form {
+            position: absolute;
+            bottom: -100%;
+            width: 100%;
+            padding: 2rem;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid var(--border);
+            transition: bottom 1s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 5;
+            opacity: 0;
+        }
+
+        .login-form.active {
+            bottom: 0;
+            opacity: 1;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid rgba(0, 240, 255, 0.2);
+            border-radius: 12px;
+            color: var(--light);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(0, 240, 255, 0.1);
+            background: rgba(0, 0, 0, 0.6);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 1.2rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 12px;
+            color: var(--dark);
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 240, 255, 0.3);
+        }
+
+        /* Loading Progress */
+        .loading-progress {
+            position: absolute;
+            bottom: 2rem;
+            width: 80%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+
+        /* Animations */
+        @keyframes systemRotate {
+            from { transform: rotateY(0deg) rotateX(15deg); }
+            to { transform: rotateY(360deg) rotateX(15deg); }
+        }
+
+        @keyframes ringRotate {
+            from { transform: rotateZ(0deg) rotateY(65deg) rotateX(25deg); }
+            to { transform: rotateZ(360deg) rotateY(65deg) rotateX(25deg); }
+        }
+
+        @keyframes planetOrbit {
+            from { transform: rotate(0deg) translateX(150px) rotate(0deg); }
+            to { transform: rotate(360deg) translateX(150px) rotate(-360deg); }
+        }
+
+        @keyframes corePulse {
+            0%, 100% { 
+                box-shadow: 
+                    0 0 30px var(--primary),
+                    0 0 60px rgba(0, 255, 255, 0.5),
+                    inset 0 0 10px rgba(255, 255, 255, 0.8);
+                transform: translate(-50%, -50%) scale(1);
+            }
+            50% { 
+                box-shadow: 
+                    0 0 40px var(--primary),
+                    0 0 80px rgba(0, 255, 255, 0.7),
+                    inset 0 0 15px rgba(255, 255, 255, 0.9);
+                transform: translate(-50%, -50%) scale(1.1);
+            }
+        }
+
+        @keyframes progressRotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* WhatsApp Pairing Interface */
+        .pairing-interface {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 900;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1), visibility 1.2s;
+            background: linear-gradient(135deg, var(--darker) 0%, #0f0f23 50%, var(--dark) 100%);
+            padding: 2rem;
+        }
+
+        .pairing-interface.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .pairing-container {
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .pairing-glass {
+            width: 100%;
+            padding: 2.5rem;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-radius: 24px;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+        
+        .pairing-glass::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: conic-gradient(
+                from 0deg,
+                transparent,
+                var(--primary),
+                transparent,
+                var(--secondary),
+                transparent
+            );
+            border-radius: 26px;
+            z-index: -1;
+            animation: rotate 6s linear infinite;
+        }
+        
+        .pairing-glass::after {
+            content: '';
+            position: absolute;
+            inset: 2px;
+            background: var(--glass);
+            border-radius: 22px;
+            z-index: -1;
+        }
+
+        
+        /* Title with Glitch Effect */
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            text-align: center;
+            position: relative;
+            color: var(--light);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 800;
+        }
+        
+        h1::before, h1::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        h1::before {
+            left: 2px;
+            text-shadow: -2px 0 var(--accent);
+            animation: glitch-1 2s infinite linear alternate-reverse;
+        }
+        
+        h1::after {
+            left: -2px;
+            text-shadow: -2px 0 var(--primary);
+            animation: glitch-2 3s infinite linear alternate-reverse;
+        }
+        
+        @keyframes glitch-1 {
+            0% { clip-path: inset(20% 0 65% 0); }
+            20% { clip-path: inset(60% 0 5% 0); }
+            40% { clip-path: inset(45% 0 35% 0); }
+            60% { clip-path: inset(75% 0 10% 0); }
+            80% { clip-path: inset(15% 0 65% 0); }
+            100% { clip-path: inset(40% 0 40% 0); }
+        }
+        
+        @keyframes glitch-2 {
+            0% { clip-path: inset(25% 0 40% 0); }
+            20% { clip-path: inset(50% 0 20% 0); }
+            40% { clip-path: inset(30% 0 50% 0); }
+            60% { clip-path: inset(80% 0 5% 0); }
+            80% { clip-path: inset(10% 0 70% 0); }
+            100% { clip-path: inset(60% 0 20% 0); }
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 500;
+        }
+
+        .pairing-form {
+            width: 100%;
+        }
+
+        .pairing-btn {
+            width: 100%;
+            padding: 1.2rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 12px;
+            color: var(--dark);
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 1rem;
+        }
+        
+        .pairing-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 240, 255, 0.3);
+        }
+        
+        .pairing-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            margin: 2rem 0;
+            width: 100%;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(0, 240, 255, 0.2);
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 1rem;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading p {
+            text-align: center;
+            font-size: 1.1rem;
+            color: var(--primary);
+        }
+        
+        /* Result Display */
+        .result {
+            display: none;
+            width: 100%;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 1.1rem;
+            line-height: 1.5;
+            transition: all 0.3s ease;
+        }
+        
+        .result.success {
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            color: var(--success);
+        }
+        
+        .result.error {
+            background: rgba(255, 51, 51, 0.1);
+            border: 1px solid rgba(255, 51, 51, 0.3);
+            color: var(--error);
+        }
+        
+        .code-display {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin: 1rem 0;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 12px;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            letter-spacing: 5px;
+            text-shadow: 0 0 10px var(--primary);
+        }
+        
+        /* Links */
+        .links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin: 1.5rem 0;
+            width: 100%;
+        }
+        
+        .links a {
+            color: var(--light);
+            text-decoration: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .links a:hover {
+            background: rgba(0, 240, 255, 0.1);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 240, 255, 0.2);
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.9rem;
+            opacity: 0.7;
+            color: var(--light);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .glass-container {
+                width: 85vmin;
+                height: 85vmin;
+            }
+            
+            .notification {
+                padding: 1rem 1.5rem;
+            }
+            
+            .notification-text {
+                font-size: 1rem;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .pairing-glass {
+                padding: 1.5rem;
+            }
+            
+            .links {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .links a {
+                justify-content: center;
+            }
+        }
+    </style>
+    
+</head>
+<body>
+    <!-- Background Effects -->
+    <div class="bg-animation"></div>
+    <div class="cyber-grid"></div>
+    <div class="particles" id="particles"></div>
+    
+    <!-- Preloader -->
+    <div class="preloader" id="preloader">
+        <!-- Notification Message -->
+        <div class="notification" id="notification">
+            <div class="notification-text">
+               AI: HOLA, INTRODUCE TU NOMBRE Y TOCA NETX PARA CONTINUAR
+            </div>
+        </div>
+        
+        <div class="glass-container">
+            <!-- Progress Ring -->
+            <div class="progress-ring"></div>
+            
+            <!-- Advanced Orbital System -->
+            <div class="orbital-system">
+                <div class="orbital-core"></div>
+                <div class="orbital-ring ring-1"></div>
+                <div class="orbital-ring ring-2"></div>
+                <div class="orbital-ring ring-3"></div>
+                
+                <!-- Orbiting Planets -->
+                <div class="planet planet-1"></div>
+                <div class="planet planet-2"></div>
+                <div class="planet planet-3"></div>
+            </div>
+            
+            <!-- Loading Progress -->
+            <div class="loading-progress">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            
+            <!-- Login Form -->
+            <div class="login-form" id="loginForm">
+                <div class="form-group">
+                    <input type="text" class="form-input" id="username" placeholder="Escribe tu nombre eg:JAY,ASHA">
+                </div>
+                <button class="login-btn" id="loginBtn">PRÓXIMO</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- WhatsApp Pairing Interface -->
+    <div class="pairing-interface" id="pairingInterface">
+        <div class="pairing-container">
+            <div class="pairing-glass">
+                <h1 data-text="Black Clover">Black Clover</h1>
+                <p class="subtitle">Conecta tu WhatsApp con el mejor bot</p>
+                
+                <form id="pairForm" class="pairing-form">
+                    <div class="form-group">
+                        <label for="phoneNumber">Número de teléfono (incluye código del país)</label>
+                        <input type="tel" id="phoneNumber" class="form-input" placeholder="Ej: 521234567890" required pattern="[0-9]{10,15}">
+                    </div>
+                    <button type="submit" class="pairing-btn" id="submitBtn">Generar Código</button>
+                </form>
+                
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>⚙️ Iniciando código...</p>
+                </div>
+                
+                <div class="result" id="result"></div>
+            </div>
+            
+            <div class="links">
+                <a href="https://whatsapp.com/channel/0029VbB36XC8aKvQevh8Bp04" target="_blank">
+                    <i class="fas fa-satellite-dish"></i> Canal Oficial
+                </a>
+                <a href="https://wa.me/525544876071" target="_blank">
+                    <i class="fas fa-comment"></i> Contactar
+                </a>
+            </div>
+            
+            <p class="footer">© 2024 - 2025 Black Clover MD — desarrollado por TheCarlos19</p>
+        </div>
+    </div>
+    
+    <script>
+        // Create floating particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 50;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                const left = Math.random() * 100;
+                const delay = Math.random() * 20;
+                const duration = Math.random() * 10 + 15;
+                const size = Math.random() * 3 + 1;
+                
+                particle.style.left = `${left}%`;
+                particle.style.animationDelay = `${delay}s`;
+                particle.style.animationDuration = `${duration}s`;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+        
+        // Simulate 5-second loading progress
+        function simulateLoading() {
+            const progressBar = document.getElementById('progressBar');
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 1;
+                progressBar.style.width = `${progress}%`;
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    // Show login form after loading completes
+                    setTimeout(() => {
+                        document.getElementById('loginForm').classList.add('active');
+                    }, 500);
+                }
+            }, 50); // 5 seconds total (100 * 50ms)
+        }
+        
+        // Initialize the experience
+        document.addEventListener('DOMContentLoaded', function() {
+            createParticles();
+            simulateLoading();
+            
+            const preloader = document.getElementById('preloader');
+            const loginBtn = document.getElementById('loginBtn');
+            const pairingInterface = document.getElementById('pairingInterface');
+            
+            // Handle login
+            loginBtn.addEventListener('click', function() {
+                const username = document.getElementById('username').value;
+                
+                if (username) {
+                    // Add loading state to button
+                    loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Accessing System...';
+                    loginBtn.disabled = true;
+                    
+                    // Transition to pairing interface
+                    setTimeout(() => {
+                        preloader.classList.add('hidden');
+                        setTimeout(() => {
+                            pairingInterface.classList.add('active');
+                        }, 1200);
+                    }, 1500);
+                } else {
+                    // Show error effect
+                    loginBtn.style.background = 'var(--error)';
+                    setTimeout(() => {
+                        loginBtn.style.background = 'linear-gradient(135deg, var(--primary), var(--secondary))';
+                    }, 1000);
+                }
+            });
+            
+            // Allow Enter key to submit
+            document.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    loginBtn.click();
+                }
+            });
+            
+            // WhatsApp Pairing Functionality
+            const form = document.getElementById('pairForm');
+            const phoneInput = document.getElementById('phoneNumber');
+            const submitBtn = document.getElementById('submitBtn');
+            const loading = document.getElementById('loading');
+            const result = document.getElementById('result');
+            
+            // Format phone number input
+            phoneInput.addEventListener('input', e => {
+                e.target.value = e.target.value.replace(/\D/g, '');
+            });
+            
+            // Handle form submission
+            form.addEventListener('submit', async e => {
+                e.preventDefault();
+                const phoneNumber = phoneInput.value.trim();
+                
+                if (!phoneNumber || phoneNumber.length < 10) {
+                    showResult('⚠️ Ingresa un número válido (mínimo 10 dígitos).', 'error');
+                    return;
+                }
+                
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Generando...';
+                loading.style.display = 'flex';
+                result.style.display = 'none';
+                
+                // Simulate API call with timeout
+                setTimeout(() => {
+                    // In a real implementation, you would make an actual API call here
+                    // For demonstration, we'll simulate a successful response
+                    const simulatedResponse = {
+                        status: 'pairing_code_sent',
+                        code: Math.floor(100000 + Math.random() * 900000).toString()
+                    };
+                    
+                    if (simulatedResponse.status === 'pairing_code_sent' && simulatedResponse.code) {
+                        showResult(`
+                            🧿 <strong>Código Generado:</strong>
+                            <div class="code-display">${simulatedResponse.code}</div>
+                            <p>📱 Ingresa este código en WhatsApp para vincular tu dispositivo.</p>
+                        `, 'success');
+                    } else {
+                        showResult('❌ Error al generar el código. Inténtalo de nuevo.', 'error');
+                    }
+                    
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Generar Código';
+                    loading.style.display = 'none';
+                }, 2000);
+            });
+            
+            function showResult(message, type) {
+                result.innerHTML = message;
+                result.className = `result ${type}`;
+                result.style.display = 'block';
+                result.scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+    </script>
+</body>
+</html>
